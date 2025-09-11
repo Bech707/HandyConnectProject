@@ -61,7 +61,7 @@ const PostTask = () => {
       try {
         const response = await ApiService.getCategories();
         if (response.categories) {
-          setCategories(response.categories.map(cat => cat.name));
+          setCategories(response.categories.map(cat => ({name:cat.name ,_id:cat._id})));
         } else {
           setErrors(prev => ({
             ...prev,
@@ -82,11 +82,11 @@ const PostTask = () => {
 
   useEffect(() => {
     // Update cities when region changes
-    if (formData.region) {
-      setCities(citiesByRegion[formData.region] || []);
-      setFormData(prev => ({ ...prev, city: '' })); // Reset city when region changes
+    if (formData.location.region) {
+      setCities(citiesByRegion[formData.location.region] || []);
+      // setFormData(prev => ({ ...prev, city: '' })); // Reset city when region changes
     }
-  }, [formData.region]);
+  }, [formData.location.region]);
 
   const handleInputChange = (e) => {
     const { name, value, type, checked } = e.target;
@@ -135,9 +135,9 @@ const PostTask = () => {
     if (!formData.title.trim()) newErrors.title = 'Task title is required';
     if (!formData.category) newErrors.category = 'Category is required';
     if (!formData.description.trim()) newErrors.description = 'Description is required';
-    if (!formData.region) newErrors.region = 'Region is required';
-    if (!formData.city) newErrors.city = 'City is required';
-    if (!formData.quarter.trim()) newErrors.quarter = 'Quarter is required';
+    if (!formData.location.region) newErrors.region = 'Region is required';
+    if (!formData.location.city) newErrors.city = 'City is required';
+    if (!formData.location.quarter.trim()) newErrors.quarter = 'Quarter is required';
     if (!formData.preferredDate) newErrors.preferredDate = 'Preferred date is required';
     if (!formData.preferredTime) newErrors.preferredTime = 'Preferred time is required';
     
@@ -226,6 +226,7 @@ const PostTask = () => {
       preferredDate
     );
   };
+// console.log(categories);
 
   if (showSuccess) {
     return (
@@ -314,27 +315,46 @@ const PostTask = () => {
                     >
                       <option value="">Select a category</option>
                       {categories.map(category => (
-                        <option key={category} value={category}>{category}</option>
+                        <option key={category._id} value={category._id}>{category.name}</option>
                       ))}
                     </select>
                     {errors.category && <p className="text-red-500 text-sm mt-1">{errors.category}</p>}
                   </div>
 
                   {/* Budget */}
-                  <div>
-                    <label className="block text-sm font-semibold text-gray-700 mb-2">
-                      Budget (Optional)
-                    </label>
-                    <div className="relative">
-                      <span className="absolute left-3 top-3 text-gray-500">FCFA</span>
-                      <input
-                        type="number"
-                        name="budget"
-                        value={formData.budget}
-                        onChange={handleInputChange}
-                        placeholder="0"
-                        className="w-full pl-16 pr-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors"
-                      />
+                  <div className='flex'>
+                    <div>
+                      <label className="block text-sm font-semibold text-gray-700 mb-2">
+                        Budget (Min)
+                      </label>
+                      <div className="relative">
+                        <span className="absolute left-3 top-3 text-gray-500">FCFA</span>
+                        <input
+                          type="number"
+                          name="budgetRange.min"
+                          value={formData.budgetRange.min}
+                          onChange={handleInputChange}
+                          placeholder="0"
+                          className="w-full pl-16 pr-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors"
+                        />
+                      </div>
+                    </div>
+
+                    <div>
+                      <label className="block text-sm font-semibold text-gray-700 mb-2">
+                        Budget (Max)
+                      </label>
+                      <div className="relative">
+                        <span className="absolute left-3 top-3 text-gray-500">FCFA</span>
+                        <input
+                          type="number"
+                          name="budgetRange.max"
+                          value={formData.budgetRange.max}
+                          onChange={handleInputChange}
+                          placeholder="0"
+                          className="w-full pl-16 pr-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors"
+                        />
+                      </div>
                     </div>
                   </div>
 
@@ -374,8 +394,8 @@ const PostTask = () => {
                       Region *
                     </label>
                     <select
-                      name="region"
-                      value={formData.region}
+                      name="location.region"
+                      value={formData.location.region}
                       onChange={handleInputChange}
                       className={`w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-yellow-500 focus:border-transparent transition-colors ${
                         errors.region ? 'border-red-500' : 'border-gray-300'
@@ -395,13 +415,13 @@ const PostTask = () => {
                       City *
                     </label>
                     <select
-                      name="city"
-                      value={formData.city}
+                      name="location.city"
+                      value={formData.location.city}
                       onChange={handleInputChange}
-                      disabled={!formData.region}
+                      disabled={!formData.location.region}
                       className={`w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-yellow-500 focus:border-transparent transition-colors ${
                         errors.city ? 'border-red-500' : 'border-gray-300'
-                      } ${!formData.region ? 'bg-gray-100 cursor-not-allowed' : ''}`}
+                      } ${!formData.location.region ? 'bg-gray-100 cursor-not-allowed' : ''}`}
                     >
                       <option value="">Select city</option>
                       {cities.map(city => (
@@ -418,8 +438,8 @@ const PostTask = () => {
                     </label>
                     <input
                       type="text"
-                      name="quarter"
-                      value={formData.quarter}
+                      name="location.quarter"
+                      value={formData.location.quarter}
                       onChange={handleInputChange}
                       placeholder="e.g., Bastos, Akwa"
                       className={`w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-yellow-500 focus:border-transparent transition-colors ${

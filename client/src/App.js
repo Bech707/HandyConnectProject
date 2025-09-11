@@ -7,7 +7,7 @@ import Home from './components/Home';
 import ClientDashboard from './components/client/ClientDashboard';
 import ProviderDashboard from './components/provider/ProviderDashboard';
 import AdminDashboard from './components/admin/AdminDashboard';
-import TaskBrowser from './components/provider/TaskBrowser';
+import TaskBrowser from './components/client/TaskBrowser';
 import PostTask from './components/client/PostTask';
 import ClientBookingsList from './components/client/BookingsList';
 import ProviderBookingsList from './components/provider/BookingsList';
@@ -19,6 +19,7 @@ import TaskManagement from './components/admin/TaskManagement';
 import CategoryManagement from './components/admin/CategoryManagement';
 import Statistics from './components/admin/Statistics';
 import './App.css';
+import TaskBrowserClient from './components/client/TaskBrowser';
 
 // Loading Spinner Component
 const LoadingSpinner = () => (
@@ -138,6 +139,8 @@ function App() {
               <Route path="bookings" element={<ProtectedRoute><ClientBookingsList /></ProtectedRoute>} />
               <Route path="messages" element={<ProtectedRoute><div>Messages</div></ProtectedRoute>} />
               <Route path="settings" element={<ProtectedRoute><div>Settings</div></ProtectedRoute>} />
+              <Route path="tasks/browse" element={<TaskBrowserClient />} />
+
             </Route>
 
             <Route path="/admin" element={<ProtectedRoute requireAdmin={true}><AdminDashboard /></ProtectedRoute>}>

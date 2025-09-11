@@ -302,6 +302,10 @@ class ApiService {
     return this.request('/tasks/available');
   }
 
+  async getTasks() {
+    return this.request('/tasks');
+  }
+
   // Provider endpoints
   async getProviderStatistics() {
     try {

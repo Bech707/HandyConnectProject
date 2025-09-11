@@ -54,7 +54,8 @@ router.get('/my-tasks', async (req, res) => {
 // @route   GET /api/tasks/available
 // @desc    Get available tasks for providers to browse
 // @access  Private (Provider)
-router.get('/available', authorizeRoles(['provider', 'approved_provider']), async (req, res) => {
+// , authorizeRoles(['provider', 'approved_provider'])
+router.get('/available', async (req, res) => {
   try {
     // Get tasks that are:
     // 1. Not assigned to any provider yet
@@ -134,7 +135,6 @@ router.post('/', [authorizeRoles('client'), upload.array('attachments', 5)], asy
       description,
       category,
       client: clientId || req.user.userId,
-      attachments,
       location: {
         region,
         city,
@@ -147,7 +147,7 @@ router.post('/', [authorizeRoles('client'), upload.array('attachments', 5)], asy
       },
       preferredDate: new Date(preferredDate),
       urgency: urgency || 'medium',
-      images: imageUrls
+      images: attachments
     });
 
     await newTask.save();
