@@ -20,6 +20,8 @@ import CategoryManagement from './components/admin/CategoryManagement';
 import Statistics from './components/admin/Statistics';
 import './App.css';
 import TaskBrowserClient from './components/client/TaskBrowser';
+import TaskDetail from './components/TaskDetail';
+import TaskDetailOwnerPage from './components/client/ClientTaskDetail';
 
 // Loading Spinner Component
 const LoadingSpinner = () => (
@@ -121,6 +123,11 @@ function App() {
                 </PublicRoute>
               } 
             />
+
+            
+            <Route path='tasks' element={<TaskBrowserClient/>} />
+            <Route path='task/detail/:id' element={<TaskDetail/>} />
+
             <Route path="/provider" element={<ProtectedRoute requireProvider={true}><ProviderDashboard /></ProtectedRoute>}>
               <Route index element={<ProviderDashboard />} />
               <Route path="dashboard" element={<ProviderDashboard />} />
@@ -137,9 +144,11 @@ function App() {
               <Route path="post-task" element={<ProtectedRoute><PostTask /></ProtectedRoute>} />
               <Route path="profile" element={<ProtectedRoute><ClientProfile /></ProtectedRoute>} />
               <Route path="bookings" element={<ProtectedRoute><ClientBookingsList /></ProtectedRoute>} />
-              <Route path="messages" element={<ProtectedRoute><div>Messages</div></ProtectedRoute>} />
-              <Route path="settings" element={<ProtectedRoute><div>Settings</div></ProtectedRoute>} />
-              <Route path="tasks/browse" element={<TaskBrowserClient />} />
+              <Route path="tasks/:id" element={<TaskDetailOwnerPage/>} />
+              
+              {/* <Route path="messages" element={<ProtectedRoute><div>Messages</div></ProtectedRoute>} />
+              <Route path="settings" element={<ProtectedRoute><div>Settings</div></ProtectedRoute>} /> */}
+              {/* <Route path="tasks/browse" element={<TaskBrowserClient />} /> */}
 
             </Route>
 

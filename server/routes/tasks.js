@@ -4,6 +4,7 @@ const User = require('../models/UserModel');
 const Category = require('../models/CategoryModel');
 const { authenticateToken, authorizeRoles } = require('../middleware/auth');
 const upload = require('../middleware/upload');
+const TaskModel = require('../models/TaskModel');
 
 const router = express.Router();
 
@@ -50,6 +51,82 @@ router.get('/my-tasks', async (req, res) => {
     });
   }
 });
+
+
+// @route   GET /api/tasks/user-applications
+// @desc    Get applications made by users
+// @access  Private
+router.get('/user-applications', async (req, res) => {
+  try {
+    const userId = req.user.userId;
+
+    let tasks;
+      // For clients, get tasks they created
+    tasks = await Task.find({ 'applications.user': userId })
+      .populate('category', 'name')
+      .populate('client', 'name')
+      // .sort({ createdAt: -1 });
+
+      console.log(tasks);
+      
+
+    res.json({ success: true, applications:tasks });
+  } catch (error) {
+    console.error('Error fetching my tasks:', error.stack);
+    res.status(500).json({ 
+      success: false, 
+      message: 'Error fetching tasks',
+      error: error.message 
+    });
+  }
+});
+
+router.delete('/:id' ,async (req, res)=>{
+  try{
+    const response = await TaskModel.deleteOne({_id:req.params.id})
+    return res.json(200).json(response) 
+  }
+  catch(e){
+    console.log(e);
+    return res.status(500).json({error:'Server error'})
+  }
+})
+
+router.put("/update-application-status/:id", async(req ,res)=>{
+  try{
+    const {newStatus} = req.body
+    console.log(newStatus);
+    
+    const response = await TaskModel.findOneAndUpdate({'applications._id':req.params.id})
+    response.applications[0].status = newStatus
+    const tmp = await response.save()
+    return res.status(200).json(tmp)
+  }
+  catch(e){
+    console.log(e);
+    return res.status(500).json({error:'Server error'})
+  }
+})
+
+router.delete('/remove-application/:id' ,async(req ,res)=>{
+  try{
+    const {id} = req.params
+    const response = await TaskModel.findOne({'applications._id':id})
+    // console.log(response);
+    const tmp = response.applications.filter(app => app._id != id )
+    // console.log(tmp);
+    response.applications = tmp
+    const t= await response.save()
+    
+    return res.status(200).json(t)
+  }
+
+  catch(e){
+    console.log(e);
+    return res.status(500).json({error:'Server error'})
+  }
+})
+
 
 // @route   GET /api/tasks/available
 // @desc    Get available tasks for providers to browse
@@ -218,7 +295,7 @@ router.get('/', async (req, res) => {
         { path: 'category', select: 'name description icon' },
         { path: 'client', select: 'name profilePictureUrl location ratings' },
         { path: 'selectedProvider', select: 'name profilePictureUrl ratings' },
-        { path: 'applications.provider', select: 'name profilePictureUrl ratings' }
+        // { path: 'applications.provider', select: 'name profilePictureUrl ratings' }
       ])
       .sort({ createdAt: -1 })
       .limit(limit * 1)
@@ -255,7 +332,7 @@ router.get('/:id', async (req, res) => {
         { path: 'category', select: 'name description icon' },
         { path: 'client', select: 'name profilePictureUrl location ratings createdAt' },
         { path: 'selectedProvider', select: 'name profilePictureUrl ratings bio' },
-        { path: 'applications.provider', select: 'name profilePictureUrl ratings bio categories' }
+        { path: 'applications.user', select: 'name profilePictureUrl ratings bio categories' }
       ]);
 
     if (!task) {
@@ -266,32 +343,37 @@ router.get('/:id', async (req, res) => {
     }
 
     // Check permissions
-    const isOwner = task.client._id.toString() === req.user._id.toString();
-    const isApplicant = task.applications.some(app => 
-      app.provider._id.toString() === req.user._id.toString()
-    );
-    const isSelectedProvider = task.selectedProvider && 
-      task.selectedProvider._id.toString() === req.user._id.toString();
+    console.log("here: ",req.user);
 
-    if (!isOwner && !isApplicant && !isSelectedProvider && req.user.role !== 'admin') {
-      // For providers, check if task is in their categories
-      if (req.user.role === 'provider') {
-        const hasMatchingCategory = req.user.categories.some(cat => 
-          cat.toString() === task.category._id.toString()
-        );
-        if (!hasMatchingCategory) {
-          return res.status(403).json({
-            success: false,
-            message: 'Access denied'
-          });
-        }
-      } else {
-        return res.status(403).json({
-          success: false,
-          message: 'Access denied'
-        });
-      }
-    }
+    const isOwner = task.client._id.toString() === req.user.userId.toString();
+    console.log("here: ",isOwner);
+    // return 
+    
+    // const isApplicant = task.applications.some(app => 
+    //   app.provider._id.toString() === req.user._id.toString()
+    // );
+    // const isSelectedProvider = task.selectedProvider && 
+    //   task.selectedProvider._id.toString() === req.user._id.toString();
+
+    // if (!isOwner && !isApplicant && !isSelectedProvider && req.user.role !== 'admin') {
+    //   // For providers, check if task is in their categories
+    //   if (req.user.role === 'provider') {
+    //     const hasMatchingCategory = req.user.categories.some(cat => 
+    //       cat.toString() === task.category._id.toString()
+    //     );
+    //     if (!hasMatchingCategory) {
+    //       return res.status(403).json({
+    //         success: false,
+    //         message: 'Access denied'
+    //       });
+    //     }
+    //   } else {
+    //     return res.status(403).json({
+    //       success: false,
+    //       message: 'Access denied'
+    //     });
+    //   }
+    // }
 
     res.json({
       success: true,
@@ -310,7 +392,8 @@ router.get('/:id', async (req, res) => {
 // @route   POST /api/tasks/:id/apply
 // @desc    Apply to a task (Provider only)
 // @access  Private (Provider)
-router.post('/:id/apply', authorizeRoles('provider'), async (req, res) => {
+// , authorizeRoles('provider')
+router.post('/:id/apply', async (req, res) => {
   try {
     const { proposedPrice, message } = req.body;
     const taskId = req.params.id;
@@ -338,19 +421,29 @@ router.post('/:id/apply', authorizeRoles('provider'), async (req, res) => {
     }
 
     // Check if provider's categories match task category
-    const hasMatchingCategory = req.user.categories.some(cat => 
-      cat.toString() === task.category.toString()
-    );
-    if (!hasMatchingCategory) {
-      return res.status(403).json({
+    // const hasMatchingCategory = req.user.categories.some(cat => 
+    //   cat.toString() === task.category.toString()
+    // );
+    // if (!hasMatchingCategory) {
+    //   return res.status(403).json({
+    //     success: false,
+    //     message: 'You cannot apply to tasks outside your service categories'
+    //   });
+    // }
+
+    // cHECK IF USER WANTS TO APPLY TO HIS OWN TASK
+    if (task.client.toString() == req.user.userId.toString() ) {
+      return res.status(400).json({
         success: false,
-        message: 'You cannot apply to tasks outside your service categories'
+        message: 'You cannot apply to your own tasks'
       });
     }
 
+console.log(task);
+
     // Check if already applied
     const existingApplication = task.applications.find(app => 
-      app.provider.toString() === req.user._id.toString()
+      app.user.toString() === req.user.userId.toString()
     );
     if (existingApplication) {
       return res.status(400).json({
@@ -361,14 +454,14 @@ router.post('/:id/apply', authorizeRoles('provider'), async (req, res) => {
 
     // Add application
     task.applications.push({
-      provider: req.user._id,
+      user: req.user.userId,
       proposedPrice,
       message: message || '',
       appliedAt: new Date()
     });
 
     await task.save();
-    await task.populate('applications.provider', 'name profilePictureUrl ratings');
+    // await task.populate( 'name profilePictureUrl ratings');
 
     res.json({
       success: true,

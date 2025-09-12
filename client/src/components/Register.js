@@ -239,7 +239,7 @@ const Register = () => {
               />
             </div>
 
-            <div>
+            {/* <div>
               <label className="block text-sm font-medium text-gray-700">Account Type</label>
               <div className="mt-2 space-y-2">
                 <label className="flex items-center">
@@ -265,7 +265,7 @@ const Register = () => {
                   <span className="ml-2 text-sm text-gray-700">Service Provider - I offer services</span>
                 </label>
               </div>
-            </div>
+            </div> */}
           </div>
         );
 

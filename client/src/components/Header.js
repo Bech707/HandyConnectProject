@@ -25,19 +25,23 @@ const Header = () => {
             <Link to="/" className="text-white hover:text-[#FFCA28] transition-colors font-medium">
               Home
             </Link>
-            <Link to="/providers" className="text-white hover:text-[#FFCA28] transition-colors font-medium">
+            {/* <Link to="/providers" className="text-white hover:text-[#FFCA28] transition-colors font-medium">
               Find Providers
-            </Link>
+            </Link> */}
             <Link to="/tasks" className="text-white hover:text-[#FFCA28] transition-colors font-medium">
               Browse Tasks
             </Link>
             
             {isAuthenticated ? (
               <div className="flex items-center space-x-6">
+                <Link to="/client/bookings" className="text-white hover:text-[#FFCA28] transition-colors font-medium">
+                  Bookings
+                </Link>
+
                 <Link to="/dashboard" className="text-white hover:text-[#FFCA28] transition-colors font-medium">
                   Dashboard
                 </Link>
-                <Link to="/messages" className="text-white hover:text-[#FFCA28] transition-colors font-medium">
+                {/* <Link to="/messages" className="text-white hover:text-[#FFCA28] transition-colors font-medium">
                   Messages
                 </Link>
                 <Link to="/profile" className="text-white hover:text-[#FFCA28] transition-colors font-medium">
@@ -45,7 +49,7 @@ const Header = () => {
                 </Link>
                 <Link to="/settings" className="text-white hover:text-[#FFCA28] transition-colors font-medium">
                   Settings
-                </Link>
+                </Link> */}
                 <button
                   onClick={logout}
                   className="bg-[#FFCA28] text-[rgb(6,41,70)] px-4 py-2 rounded-lg font-semibold hover:bg-yellow-300 transition-colors"
@@ -101,7 +105,7 @@ const Header = () => {
                   <Link to="/dashboard" className="text-white hover:text-[#FFCA28] transition-colors font-medium">
                     Dashboard
                   </Link>
-                  <Link to="/messages" className="text-white hover:text-[#FFCA28] transition-colors font-medium">
+                  {/* <Link to="/messages" className="text-white hover:text-[#FFCA28] transition-colors font-medium">
                     Messages
                   </Link>
                   <Link to="/profile" className="text-white hover:text-[#FFCA28] transition-colors font-medium">
@@ -109,7 +113,7 @@ const Header = () => {
                   </Link>
                   <Link to="/settings" className="text-white hover:text-[#FFCA28] transition-colors font-medium">
                     Settings
-                  </Link>
+                  </Link> */}
                   <button
                     onClick={logout}
                     className="bg-[#FFCA28] text-[rgb(6,41,70)] px-4 py-2 rounded-lg font-semibold hover:bg-yellow-300 transition-colors text-left"

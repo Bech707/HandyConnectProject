@@ -306,6 +306,42 @@ class ApiService {
     return this.request('/tasks');
   }
 
+  async getTask(id) {
+    return this.request('/tasks/'+id);
+  }
+
+  async applyToTask(id, data){
+      return this.request(`/tasks/${id}/apply`, {
+        method:'post', body:JSON.stringify(data)})
+  }
+
+  async getMyBookings(){
+    return this.request("/tasks/user-applications")
+  }
+
+  async deleteTask(id){
+    return this.request("/tasks/"+id ,{
+      method:'delete'
+    })
+  }
+
+  async updateProposalStatus(id, status){
+    return this.request("/tasks/update-application-status/"+id , {
+      method:'put',
+      body:JSON.stringify({newStatus:status})
+    })
+  }
+
+  async removeApplication(id){
+    return this.request('/tasks/remove-application/'+id ,{
+      method:'delete'
+    })
+  }
+
+  async book(){
+    return this.request('/bookings')
+  }
+
   // Provider endpoints
   async getProviderStatistics() {
     try {

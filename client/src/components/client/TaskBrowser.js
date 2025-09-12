@@ -17,7 +17,8 @@ const TaskBrowserClient = () => {
       setLoading(true);
       const response = await ApiService.getTasks();
       console.log("client tasks" ,response.tasks);
-      
+        console.log(response);
+        
       if (response.success) {
         setAvailableTasks(response.tasks);
       } else {
@@ -38,6 +39,8 @@ const TaskBrowserClient = () => {
     return <div className="error-message">{error}</div>;
   }
 
+  console.log(availableTasks);
+  
   return (
     <div className="space-y-6">
       <h2 className="text-2xl font-bold">Available Tasks</h2>
@@ -66,11 +69,11 @@ const TaskBrowserClient = () => {
                 </div>
                 <div className="flex justify-between text-sm">
                   <span className="text-gray-500">Category:</span>
-                  <span className="font-medium">{task.category}</span>
+                  <span className="font-medium">{task.category.name}</span>
                 </div>
               </div>
               <button
-                onClick={() => navigate(`/provider/tasks/${task._id}`)}
+                onClick={() => navigate(`/task/detail/${task._id}`)}
                 className="mt-4 w-full bg-blue-50 text-blue-600 px-4 py-2 rounded hover:bg-blue-100"
               >
                 View Details

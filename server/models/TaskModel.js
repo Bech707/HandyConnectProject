@@ -56,7 +56,7 @@ const taskSchema = new mongoose.Schema({
     default: 'open'
   },
   applications: [{
-    provider: {
+    user: {
       type: mongoose.Schema.Types.ObjectId,
       ref: 'User',
       required: true

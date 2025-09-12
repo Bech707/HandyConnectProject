@@ -197,7 +197,7 @@ const PostTask = () => {
       if (response.success) {
         setShowSuccess(true);
         setTimeout(() => {
-          navigate('/dashboard/bookings');
+          navigate('-1');
         }, 2000);
       } else {
         throw new Error(response.message || 'Failed to create task');

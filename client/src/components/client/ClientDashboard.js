@@ -65,7 +65,7 @@ const ClientDashboard = () => {
             </div>
 
             {/* Role Switcher */}
-            <RoleSwitcher />
+            {/* <RoleSwitcher /> */}
           </div>
         </div>
       </section>
